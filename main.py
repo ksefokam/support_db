@@ -20,14 +20,14 @@ def read_root():
 def get_engineers():
     db = SupportDB('support.db')
     engineers = db.get_all_engineers()
-    db.close()
     result = []
     for engineer in engineers:
         result.append({
             'id': engineer[0],
             'name': engineer[1],
-            'specalization': engineer[2]
+            'specialization': engineer[2]
         })
+    db.close()
     return {'engineers': result}
 
 

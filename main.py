@@ -1,0 +1,97 @@
+import sqlite3
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from technical_support_db import SupportDB
+
+app = FastAPI()
+
+
+class EngineerCreate(BaseModel):
+    name: str
+    specialization: str
+
+
+@app.get('/')
+def read_root():
+    return {'message': 'Сервер работает'}
+
+
+@app.get('/engineers')
+def get_engineers():
+    db = SupportDB('support.db')
+    engineers = db.get_all_engineers()
+    db.close
+    return {'engineers': engineers}
+
+
+@app.post('/engineers')
+def create_engineer(engineer: EngineerCreate):
+    db = SupportDB('support.db')
+    db.add_engineer(engineer.name, engineer.specialization)
+    db.close()
+    return {'message': f'Инженер {engineer.name} добавлен'}
+
+
+@app.delete('/engineers/{engineer_id}')
+def delete_engineer(engineer_id: int):
+    db = SupportDB('support.db')
+    try:
+        db.delete_engineer(engineer_id)
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            status_code=400,
+            detail='Нельзя удалить инженера, у которого есть заявки'
+        )
+    finally:
+        db.close()
+    return {'message': f'Инженер с id={engineer_id} удален'}
+
+
+class RequestCreate(BaseModel):
+    problem: str
+    priority: str
+    status: str
+    engineer_id: int
+
+
+@app.get('/requests')
+def get_requests():
+    db = SupportDB('support.db')
+    requests = db.get_all_requests()
+    db.close()
+    return {'requests': requests}
+
+
+@app.post('/requests')
+def create_request(request: RequestCreate):
+    db = SupportDB('support.db')
+    try:
+        db.add_request(request.problem, request.priority, request.status, request.engineer_id)
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            status_code=400,
+            detail='Не существует инженера с выбранным id'
+        )
+    finally:
+        db.close()
+    return {'message': f'Заявка {request.problem} создана'}
+
+
+class RequestStatusUpdate(BaseModel):
+    status: str
+
+
+@app.patch('/requests/{request_id}')
+def update_request_status(request_id: int, data: RequestStatusUpdate):
+    db = SupportDB('support.db')
+    db.change_status_request(request_id, data.status)
+    db.close()
+    return {'message': 'Статус успешно изменен'}
+
+
+@app.delete('/requests/{request_id}')
+def delete_request(request_id: int):
+    db = SupportDB('support.db')
+    db.delete_request(request_id)
+    db.close()
+    return {'message': 'Заявка удалена'}

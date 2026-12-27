@@ -20,8 +20,15 @@ def read_root():
 def get_engineers():
     db = SupportDB('support.db')
     engineers = db.get_all_engineers()
-    db.close
-    return {'engineers': engineers}
+    db.close()
+    result = []
+    for engineer in engineers:
+        result.append({
+            'id': engineer[0],
+            'name': engineer[1],
+            'specalization': engineer[2]
+        })
+    return {'engineers': result}
 
 
 @app.post('/engineers')
@@ -59,7 +66,16 @@ def get_requests():
     db = SupportDB('support.db')
     requests = db.get_all_requests()
     db.close()
-    return {'requests': requests}
+    result = []
+    for request in requests:
+        result.append({
+            'id': request[0],
+            'problem': request[1],
+            'priority': request[2],
+            'status': request[3],
+            'engineer_id': request[4]
+        })
+    return {'requests': result}
 
 
 @app.post('/requests')

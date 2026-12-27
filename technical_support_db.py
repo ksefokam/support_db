@@ -80,6 +80,7 @@ class SupportDB:
             (new_status, request_id)
         )
         self.conn.commit()
+        return self.cursor.rowcount > 0
 
     def delete_engineer(self, engineer_id):
         self.cursor.execute(
@@ -87,6 +88,7 @@ class SupportDB:
             (engineer_id,)
         )
         self.conn.commit()
+        return self.cursor.rowcount > 0
 
     def delete_request(self, request_id):
         self.cursor.execute(
@@ -94,6 +96,7 @@ class SupportDB:
             (request_id,)
         )
         self.conn.commit()
+        return self.cursor.rowcount > 0
 
     def close(self):
         self.conn.close()

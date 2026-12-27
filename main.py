@@ -43,7 +43,7 @@ def create_engineer(engineer: EngineerCreate):
 def delete_engineer(engineer_id: int):
     db = SupportDB('support.db')
     try:
-        db.delete_engineer(engineer_id)
+        found = db.delete_engineer(engineer_id)
     except sqlite3.IntegrityError:
         raise HTTPException(
             status_code=400,
@@ -51,6 +51,11 @@ def delete_engineer(engineer_id: int):
         )
     finally:
         db.close()
+    if not found:
+        raise HTTPException(
+            status_code=404,
+            detail='Инженер не найден'
+        )
     return {'message': f'Инженер с id={engineer_id} удален'}
 
 
@@ -100,14 +105,28 @@ class RequestStatusUpdate(BaseModel):
 @app.patch('/requests/{request_id}')
 def update_request_status(request_id: int, data: RequestStatusUpdate):
     db = SupportDB('support.db')
-    db.change_status_request(request_id, data.status)
-    db.close()
+    try:
+        found = db.change_status_request(request_id, data.status)
+    finally:
+        db.close()
+    if not found:
+        raise HTTPException(
+            status_code=404, 
+            detail='Заявка не найдена'
+        )
     return {'message': 'Статус успешно изменен'}
 
 
 @app.delete('/requests/{request_id}')
 def delete_request(request_id: int):
     db = SupportDB('support.db')
-    db.delete_request(request_id)
-    db.close()
+    try:
+        found = db.delete_request(request_id)
+    finally:
+        db.close()
+    if not found:
+        raise HTTPException(
+            status_code=404, 
+            detail='Заявка не найдена'
+        )
     return {'message': 'Заявка удалена'}

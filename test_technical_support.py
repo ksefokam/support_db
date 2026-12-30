@@ -50,8 +50,12 @@ def test_get_requests_with_engineer(db: SupportDB):
     db.add_request('Расклеилась', 'не срочный', 'открыто', 2)
     requests_with_engineers = db.get_requests_with_engineer()
     assert len(requests_with_engineers) == 2
-    assert requests_with_engineers[0][3] == 'Миша'
-    assert requests_with_engineers[1][3] == 'Света'
+    assert requests_with_engineers[0][5] == 'Миша'
+    assert requests_with_engineers[1][5] == 'Света'
+    assert requests_with_engineers[0][4] == 1
+    assert requests_with_engineers[0][0] == 1
+    assert requests_with_engineers[1][4] == 2
+    assert requests_with_engineers[1][0] == 2
 
 
 def test_get_engineers_request_count(db: SupportDB):

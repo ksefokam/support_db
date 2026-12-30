@@ -57,7 +57,7 @@ class SupportDB:
 
     def get_requests_with_engineer(self):
         self.cursor.execute('''
-        SELECT requests.problem, requests.priority, requests.status, engineers.name
+        SELECT requests.id, requests.problem, requests.priority, requests.status, engineers.id, engineers.name
         FROM requests
         JOIN engineers ON requests.engineer_id = engineers.id
         '''
